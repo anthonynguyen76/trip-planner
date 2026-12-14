@@ -139,9 +139,11 @@ Note: `.env.local` is not sent to GitHub. Git ignores it.
 ### 4a. Push the code
 
 1. On GitHub, make a new **private** repository with no files, for example `trip-planner`.
-2. In `c:\Users\anguyen\Planner`, run:
+2. In `c:\Users\anguyen\Planner`, run the lines below. Skip the `git add` and `git commit` lines if `git log` already shows a commit.
 
    ```
+   git add -A
+   git commit -m "First version"
    git remote add origin https://github.com/<your-user>/trip-planner.git
    git push -u origin main
    ```
