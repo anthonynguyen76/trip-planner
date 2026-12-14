@@ -1,0 +1,142 @@
+{
+  "trip": { "name": "Taiwan + Japan Family Trip — Feb 2027", "start_date": "2027-02-09", "end_date": "2027-02-23", "home_currency": "USD" },
+  "categories": [
+    { "name": "Sight", "color": "#2563eb" },
+    { "name": "Theme park", "color": "#7c3aed" },
+    { "name": "Kids", "color": "#16a34a" },
+    { "name": "Park and nature", "color": "#0d9488" },
+    { "name": "Food", "color": "#ea580c" },
+    { "name": "Shopping", "color": "#db2777" },
+    { "name": "Airport and transport", "color": "#475569" },
+    { "name": "Hotel", "color": "#111827" }
+  ],
+  "hotels": [
+    { "query": "MONday Apart Premium Ueno, Tokyo", "name": "MONday Apart Premium Ueno", "category": "Hotel", "check_in": "2027-02-10", "check_out": "2027-02-15", "confirmation": "", "notes": "Kitchen and washer/dryer in the room. Check that the room type sleeps 5." },
+    { "query": "Sheraton Grande Tokyo Bay Hotel, 1-9 Maihama, Urayasu", "name": "Sheraton Grande Tokyo Bay", "category": "Hotel", "check_in": "2027-02-15", "check_out": "2027-02-19", "confirmation": "", "notes": "Premium Room, 1 double bed, balcony, 5 guests. Ask the hotel (+81 47-355-5555) about bedding for 5, or switch to the Family Premium Room." },
+    { "query": "Hotel Mystays Premier Omori, Tokyo", "name": "Hotel Mystays Premier Omori", "category": "Hotel", "check_in": "2027-02-22", "check_out": "2027-02-23", "confirmation": "73584311349212", "notes": "Last night, near Haneda for the Feb 23 flight home." }
+  ],
+  "days": [
+    { "date": "2027-02-09", "title": "Fly DTW → Haneda", "note": "Delta 275, 2:10 pm → 5:45 pm next day." },
+    { "date": "2027-02-10", "title": "Arrive in Tokyo",
+      "note": "Land about 5:45 pm. Take the Airport Limousine Bus or a pre-booked van taxi to MONday Apart Premium Ueno, not evening rush-hour trains. Konbini dinner, early night.",
+      "stops": [ { "query": "Haneda Airport Terminal 3, Tokyo", "name": "Haneda Airport Terminal 3", "category": "Airport and transport" } ] },
+    { "date": "2027-02-11", "title": "Rest day (National Foundation Day)",
+      "note": "Holiday. Sleep in, then the field athletics course, or family time. Skip the big sights.",
+      "stops": [ { "query": "Heiwa no Mori Park, Ota City, Tokyo", "name": "Heiwa no Mori Park", "category": "Park and nature", "notes": "Field athletics course, 40 obstacles. Open 9:30–16:00, closed Mondays. Kids ¥100, adults ¥360. Aimed at ages 8–13. 10 min walk from Heiwajima Station (Keikyu Line)." } ] },
+    { "date": "2027-02-12", "title": "Kewpie, Harajuku, Shibuya",
+      "note": "Quieter on a weekday. Shopping: Daiso Harajuku, Loft Shibuya, Don Quijote MEGA Shibuya for snacks and drugstore items.",
+      "stops": [
+        { "query": "Kewpie Mayo Terrace, Sengawa, Chofu", "name": "Kewpie Mayo Terrace", "category": "Kids", "priority": "must", "notes": "10:30 tour (book a month ahead, around Jan 12). Free. Weekdays only. 5 min walk from Sengawa Station, about 20 min from Shinjuku on the Keio Line." },
+        { "query": "Kiddy Land Harajuku", "name": "Kiddy Land Harajuku", "category": "Shopping" },
+        { "query": "Meiji Jingu, Shibuya, Tokyo", "name": "Meiji Jingu", "category": "Sight" },
+        { "query": "Shibuya PARCO, Tokyo", "name": "Shibuya Parco (Pokémon Center, Nintendo Tokyo)", "category": "Shopping", "notes": "Pokémon Center Shibuya and Nintendo Tokyo on 6F." }
+      ] },
+    { "date": "2027-02-13", "title": "Ueno and Ikebukuro",
+      "note": "Pokémon Center Mega Tokyo reopened in August 2026 with crowd control. Check its entry rules first.",
+      "stops": [
+        { "query": "Ueno Zoo, Tokyo", "name": "Ueno Zoo", "category": "Kids", "notes": "Plum blossoms nearby." },
+        { "query": "Pokémon Center Mega Tokyo, Sunshine City, Ikebukuro", "name": "Pokémon Center Mega Tokyo", "category": "Shopping" },
+        { "query": "Gashapon Department Store, Ikebukuro Sunshine City", "name": "Gashapon Department Store", "category": "Shopping", "notes": "10:00–21:00." }
+      ] },
+    { "date": "2027-02-14", "title": "Asakusa, Skytree, Tokyo Station",
+      "note": "Some Kappabashi kitchen shops close on Sundays.",
+      "stops": [
+        { "query": "Senso-ji, Asakusa, Tokyo", "name": "Senso-ji", "category": "Sight" },
+        { "query": "Nakamise Shopping Street, Asakusa", "name": "Nakamise Street", "category": "Shopping", "notes": "Snacks, tenugui towels." },
+        { "query": "Tokyo Cruise Asakusa Pier", "name": "Sumida River water bus (Asakusa pier)", "category": "Airport and transport" },
+        { "query": "Tokyo Skytree", "name": "Tokyo Skytree", "category": "Sight" },
+        { "query": "Tokyo Solamachi", "name": "Tokyo Solamachi", "category": "Shopping", "notes": "Pokémon Center Skytree Town, Donguri Republic (Ghibli), character shops." },
+        { "query": "Tokyo Character Street, Tokyo Station", "name": "Tokyo Character Street", "category": "Shopping", "notes": "Open daily 10:00–22:00. Tokyo Station B1, Yaesu side." }
+      ] },
+    { "date": "2027-02-15", "title": "KidZania, teamLab, move to Disney",
+      "note": "After teamLab: Yurakucho Line to Shin-Kiba, then JR Keiyo Line to Maihama (about 20 min), then the Disney Resort Line to Bayside Station for the Sheraton.",
+      "stops": [
+        { "query": "KidZania Tokyo, Lalaport Toyosu", "name": "KidZania Tokyo", "category": "Kids", "priority": "must", "notes": "9:00–15:00 session. Book ahead, arrive early. Most jobs in Japanese." },
+        { "query": "teamLab Planets TOKYO, Toyosu", "name": "teamLab Planets", "category": "Sight", "priority": "must", "notes": "About 15:30. Timed slot: book Dec 1 (Japan time). Barefoot in knee-deep water: wear shorts or pants that roll up." }
+      ] },
+    { "date": "2027-02-16", "title": "Tokyo DisneySea",
+      "stops": [ { "query": "Tokyo DisneySea", "name": "Tokyo DisneySea", "category": "Theme park", "priority": "must", "notes": "1-Day Passport. Dated tickets on sale about 2 months ahead. Premier Access in the Tokyo Disney Resort app." } ] },
+    { "date": "2027-02-17", "title": "Tokyo Disneyland",
+      "stops": [ { "query": "Tokyo Disneyland", "name": "Tokyo Disneyland", "category": "Theme park", "priority": "must" } ] },
+    { "date": "2027-02-18", "title": "Favorite park again",
+      "note": "Repeat your favorite park. Evening at Bon Voyage and Ikspiari by Maihama Station.",
+      "stops": [
+        { "query": "Bon Voyage Tokyo Disney Resort, Maihama", "name": "Bon Voyage", "category": "Shopping", "notes": "Disney goods, no park ticket needed." },
+        { "query": "Ikspiari, Maihama", "name": "Ikspiari", "category": "Shopping" }
+      ] },
+    { "date": "2027-02-19", "title": "Tokyo → Taipei",
+      "note": "Airport Limousine Bus from the Sheraton to Narita, leave by about 10:30 am. Claim tax-free refunds at customs before check-in. China Airlines CI101 about 2:30 pm, lands about 5:30 pm. Airport MRT into Taipei (35–40 min). Conference day 1. Evening: check in and Din Tai Fung dinner. Taipei hotel not booked yet.",
+      "stops": [
+        { "query": "Narita International Airport Terminal 2", "name": "Narita Airport Terminal 2", "category": "Airport and transport" },
+        { "query": "Taoyuan International Airport Terminal 2", "name": "Taoyuan Airport Terminal 2", "category": "Airport and transport" }
+      ] },
+    { "date": "2027-02-20", "title": "Taipei: zoo and gondola",
+      "note": "Conference day 2. Evening, everyone: Lantern Festival displays and tangyuan (2027 Taipei dates and site not announced yet).",
+      "stops": [
+        { "query": "Taipei Zoo", "name": "Taipei Zoo", "category": "Kids", "notes": "Adults NT$60. Kids under 6 or under 115 cm free." },
+        { "query": "Maokong Gondola Taipei Zoo Station", "name": "Maokong Gondola", "category": "Sight", "notes": "Glass-floored cabins available." }
+      ] },
+    { "date": "2027-02-21", "title": "Taipei: amusement park, science, night market",
+      "note": "Conference day 3.",
+      "stops": [
+        { "query": "Taipei Children's Amusement Park", "name": "Taipei Children's Amusement Park", "category": "Kids" },
+        { "query": "National Taiwan Science Education Center, Taipei", "name": "National Taiwan Science Education Center", "category": "Kids" },
+        { "query": "Raohe Street Night Market, Taipei", "name": "Raohe Night Market", "category": "Food", "notes": "Pepper buns at the entrance. Bring wet wipes and cash." }
+      ] },
+    { "date": "2027-02-22", "title": "Taipei → Tokyo (Omori)",
+      "note": "Easy morning. Airport MRT to Taoyuan by about 12:30. CI108 about 2:35 pm, lands at Narita about 6:30–7 pm. Airport Limousine Bus to Haneda (75–90 min), then a short taxi to Omori, arrive about 9 pm.",
+      "stops": [
+        { "query": "Taoyuan International Airport Terminal 2", "name": "Taoyuan Airport Terminal 2", "category": "Airport and transport" },
+        { "query": "Narita International Airport Terminal 2", "name": "Narita Airport Terminal 2", "category": "Airport and transport" }
+      ] },
+    { "date": "2027-02-23", "title": "Fly home",
+      "note": "Emperor's Birthday (holiday): allow extra time. Easy morning near Omori; Heiwa no Mori Park is a short taxi away if you skipped it on Feb 11. Leave for Haneda by about 2:30 pm. Claim tax-free refunds at customs before check-in. Delta 274 at 5:35 pm, lands DTW 3:33 pm the same day.",
+      "stops": [ { "query": "Haneda Airport Terminal 3, Tokyo", "name": "Haneda Airport Terminal 3", "category": "Airport and transport" } ] }
+  ],
+  "ideas": [
+    { "query": "Miraikan National Museum of Emerging Science and Innovation, Odaiba", "name": "Miraikan", "category": "Kids", "notes": "Science museum in Odaiba." },
+    { "query": "Unicorn Gundam Statue, DiverCity Tokyo Plaza", "name": "Life-size Gundam (Odaiba)", "category": "Sight" },
+    { "query": "Odaiba Seaside Park", "name": "Odaiba Seaside Park", "category": "Park and nature" },
+    { "query": "National Museum of Nature and Science, Ueno", "name": "National Museum of Nature and Science", "category": "Kids", "notes": "Ueno science museum." },
+    { "query": "Lake Ashi Hakone Sightseeing Cruise Togendai", "name": "Hakone: Lake Ashi pirate ship", "category": "Sight", "notes": "Day trip: Romancecar train, pirate ship, ropeway over Owakudani, Mt. Fuji views. Could replace Sat Feb 13." },
+    { "query": "Owakudani, Hakone", "name": "Hakone: Owakudani", "category": "Park and nature" },
+    { "query": "Kawazu Station, Shizuoka", "name": "Kawazu sakura festival", "category": "Park and nature", "notes": "Expected Feb 6–Mar 7, 2027. 2.5–3 hrs from Tokyo by direct Odoriko train. Could replace Sat Feb 13." },
+    { "query": "Kotoku-in Great Buddha, Kamakura", "name": "Kamakura Great Buddha", "category": "Sight", "notes": "You can go inside." },
+    { "query": "Enoshima Island, Fujisawa", "name": "Enoshima", "category": "Park and nature", "notes": "Beach, island with caves." },
+    { "query": "Pokémon Center Tokyo DX and Pokémon Cafe, Nihonbashi Takashimaya", "name": "Pokémon Center Tokyo DX and Pokémon Café", "category": "Shopping", "notes": "Café: book 31 days ahead, 4:00 am Eastern; table for 5 (kids count)." },
+    { "query": "Kappabashi Dougu Street, Taito, Tokyo", "name": "Kappabashi Street", "category": "Shopping", "notes": "Bento boxes, chopsticks, knives (checked bags). 10–15 min walk from Asakusa. Some shops close Sundays." },
+    { "query": "Tsukiji Outer Market, Tokyo", "name": "Tsukiji Outer Market", "category": "Food", "notes": "Tamagoyaki on a stick, strawberries, grilled scallops for breakfast." },
+    { "query": "Tsukishima Monja Street, Tokyo", "name": "Tsukishima Monja Street", "category": "Food", "notes": "Cook-it-yourself monjayaki." },
+    { "query": "Kura Sushi near Ueno Station, Tokyo", "name": "Kura Sushi", "category": "Food", "notes": "Chain: this is one branch near Ueno. Tablet ordering and a prize game." },
+    { "query": "Sushiro near Ueno Station, Tokyo", "name": "Sushiro", "category": "Food", "notes": "Chain: this is one branch near Ueno." },
+    { "query": "Ichiran Ueno, Tokyo", "name": "Ichiran (Ueno)", "category": "Food", "notes": "Solo ramen booths." },
+    { "query": "AFURI Harajuku, Tokyo", "name": "Afuri (Harajuku)", "category": "Food", "notes": "Lighter yuzu ramen." },
+    { "query": "Don Quijote MEGA Shibuya", "name": "Don Quijote MEGA Shibuya", "category": "Shopping" },
+    { "query": "Daiso Harajuku", "name": "Daiso Harajuku", "category": "Shopping" },
+    { "query": "Loft Shibuya", "name": "Loft Shibuya", "category": "Shopping" },
+    { "query": "Tokyo Okashi Land, Tokyo Station", "name": "Tokyo Okashi Land (Tokyo Station)", "category": "Shopping", "notes": "Tokyo Banana, Royce', boxed gifts. Also at the airports." },
+    { "query": "Ippodo Tea Marunouchi, Tokyo", "name": "Ippodo Tea (Marunouchi)", "category": "Shopping" },
+    { "query": "Nihombashi Mitsukoshi Main Store", "name": "Mitsukoshi Nihombashi", "category": "Shopping", "notes": "Food hall (depachika), matcha." },
+    { "query": "Ginza Itoya, Tokyo", "name": "Itoya Ginza", "category": "Shopping", "notes": "Pens and notebooks." },
+    { "query": "Daiso Ginza flagship, Tokyo", "name": "Daiso Ginza", "category": "Shopping" },
+    { "query": "MUJI Ginza, Tokyo", "name": "Muji Ginza", "category": "Shopping" },
+    { "query": "UNIQLO Ginza flagship, Tokyo", "name": "Uniqlo Ginza", "category": "Shopping", "notes": "Heattech for cold February Tokyo." },
+    { "query": "Bic Camera Yurakucho, Tokyo", "name": "Bic Camera Yurakucho", "category": "Shopping" },
+    { "query": "Yodobashi Akiba, Tokyo", "name": "Yodobashi Akiba", "category": "Shopping", "notes": "Japan uses 100 V and US-style plugs; warranty is Japan-only." },
+    { "query": "Din Tai Fung Xinyi Road original store, Taipei", "name": "Din Tai Fung (Xinyi Road)", "category": "Food", "notes": "Planned for Feb 19 dinner; branch not chosen yet. Get a queue number on arrival." },
+    { "query": "Taipei 101 Observatory", "name": "Taipei 101 Observatory", "category": "Sight", "notes": "Tuned mass damper." },
+    { "query": "New Taipei Metropolitan Park", "name": "New Taipei Metropolitan Park", "category": "Kids", "notes": "Hundreds of slides in the hills." },
+    { "query": "Beitou Thermal Valley, Taipei", "name": "Beitou Thermal Valley", "category": "Park and nature" },
+    { "query": "Taipei Public Library Beitou Branch", "name": "Beitou Library", "category": "Sight", "notes": "Treehouse-like library." },
+    { "query": "Tamsui Old Street, New Taipei", "name": "Tamsui Old Street", "category": "Food", "notes": "Riverside snacks and a ferry." },
+    { "query": "Shifen Waterfall, New Taipei", "name": "Shifen Waterfall", "category": "Park and nature", "notes": "Pingxi Line day with Jiufen. Needs a full free day; easiest with a hired driver." },
+    { "query": "Jiufen Old Street, New Taipei", "name": "Jiufen Old Street", "category": "Sight" },
+    { "query": "Ningxia Night Market, Taipei", "name": "Ningxia Night Market", "category": "Food", "notes": "Smaller, easier with strollers." },
+    { "query": "Shilin Night Market, Taipei", "name": "Shilin Night Market", "category": "Food", "notes": "The biggest." },
+    { "query": "Fuhang Soy Milk, Taipei", "name": "Fuhang Soy Milk", "category": "Food", "notes": "Go before 7:30 am." },
+    { "query": "Yong Kang Beef Noodle, Taipei", "name": "Yong Kang Beef Noodle", "category": "Food" },
+    { "query": "Lin Dong Fang Beef Noodles, Taipei", "name": "Lin Dong Fang Beef Noodles", "category": "Food" },
+    { "query": "Smoothie House Yongkang Street, Taipei", "name": "Smoothie House", "category": "Food", "notes": "Mango snow ice." },
+    { "query": "Chun Shui Tang, Taipei", "name": "Chun Shui Tang", "category": "Food", "notes": "Pearl milk tea. Chain: pick a branch." }
+  ]
+}
