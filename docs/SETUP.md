@@ -154,7 +154,12 @@ Note: `.env.local` is not sent to GitHub. Git ignores it.
 2. Click **Add New > Project** and import the repository.
 3. Keep the framework **Vite**.
 4. Under **Environment Variables**, add the four values from `.env.local`.
-5. Click **Deploy**. Copy the address, for example `https://trip-planner-abc.vercel.app`.
+5. Click **Deploy**.
+6. Go to **Settings > Domains**. Copy the production address, for example `https://trip-planner-abc.vercel.app`. Use this address in steps 4c and 4d, and give it to your group.
+
+Note: Each deployment also has its own address with a random part, for example `trip-planner-52wir2vm9-team.vercel.app`. Do not use that address. It shows only one old build.
+
+Note: The app reads the `VITE_` values when Vercel builds it. If you add or change a value later, click **Redeploy**. Set the values as plain (config) values, not as secrets. They are visible in the browser in any case.
 
 ### 4c. Add the Vercel address to Google
 
