@@ -6,7 +6,7 @@ export interface MapMarker {
   id: string
   lat: number
   lng: number
-  kind: 'stop' | 'hotel' | 'idea' | 'place'
+  kind: 'stop' | 'hotel' | 'idea' | 'place' | 'airport'
   label?: string
   color: string
   title: string
@@ -19,6 +19,8 @@ export interface MapPath {
   color: string
   /** A straight line where Google has no route yet. */
   dashed?: boolean
+  /** A flight: drawn along the curve of the earth. */
+  flight?: boolean
 }
 
 export type MapClick = { placeId: string; lat: number; lng: number } | { placeId?: undefined; lat: number; lng: number }
@@ -54,6 +56,15 @@ const dash = (color: string): google.maps.IconSequence[] => [
   { icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeColor: color, scale: 3 }, offset: '0', repeat: '12px' },
 ]
 
+/** A plane symbol in the middle of a flight arc. */
+const plane = (color: string): google.maps.IconSequence[] => [
+  {
+    // An arrow as an SVG path. (google.maps.SymbolPath is not loaded yet at the first render.)
+    icon: { path: 'M 0,-2 L 1.6,1.6 L 0,0.6 L -1.6,1.6 Z', scale: 4, strokeColor: color, fillColor: color, fillOpacity: 1 },
+    offset: '50%',
+  },
+]
+
 export function TripMap({ markers, paths, fitKey, onMarkerClick, onMapClick }: Props) {
   const handleClick = (e: MapMouseEvent) => {
     const ll = e.detail.latLng
@@ -86,9 +97,10 @@ export function TripMap({ markers, paths, fitKey, onMarkerClick, onMapClick }: P
           key={p.id}
           path={p.path}
           strokeColor={p.color}
-          strokeOpacity={p.dashed ? 0 : 0.85}
-          strokeWeight={p.dashed ? 2 : 5}
-          icons={p.dashed ? dash(p.color) : undefined}
+          geodesic={p.flight}
+          strokeOpacity={p.dashed ? 0 : p.flight ? 0.9 : 0.85}
+          strokeWeight={p.dashed ? 2 : p.flight ? 3 : 5}
+          icons={p.dashed ? dash(p.color) : p.flight ? plane(p.color) : undefined}
         />
       ))}
       {markers.map((m) => (
@@ -96,7 +108,7 @@ export function TripMap({ markers, paths, fitKey, onMarkerClick, onMapClick }: P
           key={m.id}
           position={m}
           title={m.title}
-          zIndex={m.selected ? 1000 : m.kind === 'idea' ? 1 : m.kind === 'hotel' ? 50 : 100}
+          zIndex={m.selected ? 1000 : m.kind === 'idea' ? 1 : m.kind === 'hotel' || m.kind === 'airport' ? 50 : 100}
           onClick={() => onMarkerClick(m.id)}
         >
           <div className={`pin pin-${m.kind}${m.selected ? ' selected' : ''}`} style={{ '--c': m.color } as CSSProperties}>

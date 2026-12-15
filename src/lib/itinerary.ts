@@ -1,13 +1,18 @@
 import { dayHotels, timeToMin, weekday } from './dates'
 import { checkHours, type HoursCheck } from './hours'
-import type { Day, Hotel, Leg, Mode, Place, Stop, TripData } from './types'
+import type { Day, Flight, Hotel, Leg, Mode, Place, Stop, TripData } from './types'
+
+/** The day plan warns when the group reaches the airport less than this many minutes before departure. */
+export const AIRPORT_BUFFER_MIN = 120
 
 export interface DayNode {
   key: string
-  kind: 'hotel' | 'stop'
+  /** 'flight' is at the departure airport. 'landing' is at the arrival airport. */
+  kind: 'hotel' | 'stop' | 'flight' | 'landing'
   place: Place
   stop?: Stop
   hotel?: Hotel
+  flight?: Flight
   /** Number on the pin (stops only). */
   index?: number
   /** Leg that arrives at this node from the node before it. */
@@ -17,6 +22,8 @@ export interface DayNode {
   start?: number
   end?: number
   late?: number
+  /** Flights only: minutes between arrival at the airport and departure, when less than AIRPORT_BUFFER_MIN. */
+  tight?: number
   hours?: HoursCheck
 }
 
@@ -28,18 +35,41 @@ export function findLeg(legs: Leg[], originId: string, destId: string, mode: Mod
   return legs.find((l) => l.origin_place_id === originId && l.dest_place_id === destId && l.mode === mode)
 }
 
-/** Hotel at the start, the stops in order, hotel at the end, with legs and times. */
+/**
+ * Hotel at the start, the stops in order, hotel at the end, with legs and times.
+ * A flight is a stop at the departure airport. When it lands on the same date, a landing node follows,
+ * and the clock continues from the landing time. A flight that left on an earlier date and lands
+ * on this date starts the day at the arrival airport, in place of the start hotel.
+ */
 export function buildDay(data: TripData, day: Day): DayNode[] {
   const byId = new Map(data.places.map((p) => [p.id, p]))
+  const flightById = new Map(data.flights.map((f) => [f.id, f]))
   const { start, end } = dayHotels(data.hotels, day.date)
   const nodes: DayNode[] = []
 
-  const startPlace = start && byId.get(start.place_id)
-  if (start && startPlace) nodes.push({ key: 'start', kind: 'hotel', place: startPlace, hotel: start })
+  const overnight = data.flights.filter((f) => f.arr_date === day.date && f.dep_date < day.date)
+  if (overnight.length) {
+    overnight.forEach((f) => {
+      const to = byId.get(f.to_place_id)
+      if (to) nodes.push({ key: `land:${f.id}`, kind: 'landing', place: to, flight: f })
+    })
+  } else {
+    const startPlace = start && byId.get(start.place_id)
+    if (start && startPlace) nodes.push({ key: 'start', kind: 'hotel', place: startPlace, hotel: start })
+  }
 
-  stopsOfDay(data, day.id).forEach((s, i) => {
+  let index = 0
+  stopsOfDay(data, day.id).forEach((s) => {
     const place = byId.get(s.place_id)
-    if (place) nodes.push({ key: s.id, kind: 'stop', place, stop: s, index: i + 1 })
+    if (!place) return
+    const f = s.flight_id ? flightById.get(s.flight_id) : undefined
+    if (f) {
+      nodes.push({ key: s.id, kind: 'flight', place, stop: s, flight: f })
+      const to = byId.get(f.to_place_id)
+      if (f.arr_date === day.date && to) nodes.push({ key: `land:${f.id}`, kind: 'landing', place: to, flight: f })
+    } else {
+      nodes.push({ key: s.id, kind: 'stop', place, stop: s, index: ++index })
+    }
   })
 
   const endPlace = end && byId.get(end.place_id)
@@ -48,9 +78,10 @@ export function buildDay(data: TripData, day: Day): DayNode[] {
   const wd = weekday(day.date)
   let clock: number | undefined
   nodes.forEach((n, i) => {
-    if (i > 0) {
-      const prev = nodes[i - 1]
-      const mode = n.kind === 'stop' ? n.stop!.mode : day.end_mode
+    const prev = nodes[i - 1]
+    // No ground leg into a landing (the flight is the leg), and none after a flight that lands on a later date.
+    if (prev && n.kind !== 'landing' && prev.kind !== 'flight') {
+      const mode = n.stop ? n.stop.mode : day.end_mode
       if (prev.place.id !== n.place.id) {
         n.legIn = { mode, leg: findLeg(data.legs, prev.place.id, n.place.id, mode), originId: prev.place.id }
       }
@@ -65,11 +96,33 @@ export function buildDay(data: TripData, day: Day): DayNode[] {
       if (n.start !== undefined && s.duration_min != null) n.end = n.start + s.duration_min
       if (n.start !== undefined) n.hours = checkHours(n.place.hours, wd, n.start, n.end ?? n.start + 1)
       clock = n.end
+    } else if (n.kind === 'flight') {
+      const dep = timeToMin(n.flight!.dep_time)
+      n.start = dep ?? undefined
+      n.end = n.start
+      if (dep != null && n.arrive !== undefined && dep - n.arrive < AIRPORT_BUFFER_MIN) n.tight = Math.max(0, Math.round(dep - n.arrive))
+      clock = undefined
+    } else if (n.kind === 'landing') {
+      const arr = timeToMin(n.flight!.arr_time)
+      n.arrive = arr ?? undefined
+      n.start = n.arrive
+      n.end = n.arrive
+      clock = n.end
     } else {
       clock = undefined
     }
   })
   return nodes
+}
+
+/** The places of a day, cut at each flight, for "Open in Google Maps" links. */
+export function groundSegments(nodes: DayNode[]): Place[][] {
+  const segs: Place[][] = [[]]
+  nodes.forEach((n) => {
+    if (n.kind === 'landing') segs.push([n.place])
+    else segs[segs.length - 1].push(n.place)
+  })
+  return segs.filter((s) => s.length >= 2)
 }
 
 /** Legs of a day that are not in the cache yet. */
@@ -84,9 +137,13 @@ export function missingLegs(nodes: DayNode[], data: TripData): { origin: Place; 
   return out
 }
 
-/** Place IDs that are on a day or are a hotel. Other places are ideas. */
+/** Place IDs that are on a day, a hotel or an airport of a flight. Other places are ideas. */
 export function scheduledPlaceIds(data: TripData): Set<string> {
-  return new Set([...data.stops.map((s) => s.place_id), ...data.hotels.map((h) => h.place_id)])
+  return new Set([
+    ...data.stops.map((s) => s.place_id),
+    ...data.hotels.map((h) => h.place_id),
+    ...data.flights.flatMap((f) => [f.from_place_id, f.to_place_id]),
+  ])
 }
 
 /** Position between two neighbors, for drag and drop without a renumber. */

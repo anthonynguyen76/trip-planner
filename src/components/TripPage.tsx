@@ -8,21 +8,26 @@ import type { Mode, Place, TripData } from '../lib/types'
 import type { Picked } from './AddPlaceBox'
 import { addStop, createPlace } from './actions'
 import { DayPanel } from './DayPanel'
-import { HotelsPanel } from './HotelsPanel'
+import { BookingsPanel } from './BookingsPanel'
+import { ChecklistPanel } from './ChecklistPanel'
+import { CostsPanel } from './CostsPanel'
 import { IdeasPanel } from './IdeasPanel'
 import { PlaceEditor } from './PlaceEditor'
 import { TripMap, type MapClick, type MapMarker, type MapPath } from './TripMap'
 import { TripSettings } from './TripSettings'
 import { categoryOf, Modal, PlaceName } from './ui'
 
-type Tab = 'day' | 'ideas' | 'hotels' | 'settings'
+type Tab = 'day' | 'ideas' | 'bookings' | 'costs' | 'checklist' | 'settings'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'day', label: 'Days' },
   { id: 'ideas', label: 'Places' },
-  { id: 'hotels', label: 'Hotels' },
+  { id: 'bookings', label: 'Bookings' },
+  { id: 'costs', label: 'Costs' },
+  { id: 'checklist', label: 'Checklist' },
   { id: 'settings', label: 'Trip' },
 ]
 const MODE_COLOR: Record<Mode, string> = { TRANSIT: '#1d4ed8', WALKING: '#15803d', DRIVING: '#c2410c' }
+const FLIGHT_COLOR = '#7c3aed'
 
 /** Bounds of the trip's places, so that Google search prefers results near them. */
 function tripBounds(data: TripData): google.maps.LatLngBoundsLiteral | undefined {
@@ -37,7 +42,9 @@ export function TripPage({ myEmail }: { myEmail: string }) {
   const store = useTripStore(id)
   const { data, error, loading, setError } = store
   const [params, setParams] = useSearchParams()
-  const tab = (params.get('tab') as Tab) || 'day'
+  const asked = params.get('tab')
+  // 'hotels' is the phase 1 name of the Bookings tab. Old links still work.
+  const tab: Tab = asked === 'hotels' ? 'bookings' : TABS.some((t) => t.id === asked) ? (asked as Tab) : 'day'
   const [openPlace, setOpenPlace] = useState<string | null>(null)
   const [view, setView] = useState<'list' | 'map'>('list')
   const [showIdeas, setShowIdeas] = useState(false)
@@ -107,9 +114,32 @@ export function TripPage({ myEmail }: { myEmail: string }) {
       if (p && !markers.some((m) => m.id === p.id)) markers.push({ id: p.id, lat: p.lat, lng: p.lng, kind: 'hotel', label: 'H', color: '#111827', title: p.name })
     })
 
+  const placeOf = (id: string) => data.places.find((x) => x.id === id)
+  const flightArc = (f: (typeof data.flights)[number]) => {
+    const from = placeOf(f.from_place_id)
+    const to = placeOf(f.to_place_id)
+    if (from && to) paths.push({ id: `fl:${f.id}`, path: [from, to], color: FLIGHT_COLOR, flight: true })
+  }
+  const airportMarker = (p: Place) => {
+    if (!markers.some((m) => m.id === p.id))
+      markers.push({ id: p.id, lat: p.lat, lng: p.lng, kind: 'airport', label: '✈', color: FLIGHT_COLOR, title: p.name, selected: openPlace === p.id })
+  }
+  const allFlights = () =>
+    data.flights.forEach((f) => {
+      flightArc(f)
+      ;[placeOf(f.from_place_id), placeOf(f.to_place_id)].forEach((p) => p && airportMarker(p))
+    })
+
   if (tab === 'day' && day) {
     nodes.forEach((n, i) => {
-      if (!markers.some((m) => m.id === n.place.id))
+      if (n.kind === 'flight' || n.kind === 'landing') {
+        airportMarker(n.place)
+        if (n.kind === 'flight') {
+          flightArc(n.flight!)
+          const to = placeOf(n.flight!.to_place_id)
+          if (to) airportMarker(to)
+        } else if (n.flight!.dep_date < day.date) flightArc(n.flight!)
+      } else if (!markers.some((m) => m.id === n.place.id))
         markers.push({
           id: n.place.id,
           lat: n.place.lat,
@@ -136,6 +166,9 @@ export function TripPage({ myEmail }: { myEmail: string }) {
       .filter((p) => !ideaFilter.cat || (ideaFilter.cat === 'none' ? !p.category_id : p.category_id === ideaFilter.cat))
       .forEach((p) => markers.push({ id: p.id, lat: p.lat, lng: p.lng, kind: 'place', color: colorOf(p), title: p.name, selected: openPlace === p.id }))
     hotelMarkers()
+  } else if (tab === 'bookings') {
+    hotelMarkers()
+    allFlights()
   } else {
     hotelMarkers()
     if (tab === 'settings') ideaMarkers(false)
@@ -179,6 +212,7 @@ export function TripPage({ myEmail }: { myEmail: string }) {
               nodes={nodes}
               onSelectDay={(d) => setParam('day', d)}
               onOpenPlace={setOpenPlace}
+              onOpenBookings={() => setParam('tab', 'bookings')}
               onPicked={onPicked}
               bias={bias}
             />
@@ -194,7 +228,9 @@ export function TripPage({ myEmail }: { myEmail: string }) {
               setFilter={setIdeaFilter}
             />
           )}
-          {tab === 'hotels' && <HotelsPanel store={store} data={data} onOpenPlace={setOpenPlace} makePlace={makePlace} bias={bias} />}
+          {tab === 'bookings' && <BookingsPanel store={store} data={data} onOpenPlace={setOpenPlace} makePlace={makePlace} bias={bias} />}
+          {tab === 'costs' && <CostsPanel store={store} data={data} />}
+          {tab === 'checklist' && <ChecklistPanel store={store} data={data} onOpenPlace={setOpenPlace} />}
           {tab === 'settings' && <TripSettings store={store} data={data} myEmail={myEmail} />}
         </section>
 

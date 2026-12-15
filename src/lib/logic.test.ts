@@ -80,18 +80,21 @@ describe('day plan', () => {
     hours: null, hours_text: null, utc_offset_min: 540,
   })
   const data: TripData = {
-    trip: { id: 't', name: 'x', start_date: '2027-02-12', end_date: '2027-02-14', home_currency: 'USD' },
+    trip: { id: 't', name: 'x', start_date: '2027-02-12', end_date: '2027-02-14', home_currency: 'USD', rates: {} },
     members: [], categories: [],
     places: [place('hotel'), place('a'), place('b')],
     hotels: [{ id: 'h', trip_id: 't', place_id: 'hotel', check_in: '2027-02-10', check_out: '2027-02-15', confirmation: '', notes: '' }],
     days: [{ id: 'd', trip_id: 't', date: '2027-02-13', title: '', note: '', end_mode: 'TRANSIT' }],
     stops: [
-      { id: 's2', trip_id: 't', day_id: 'd', place_id: 'b', position: 2, start_time: '11:00', duration_min: 60, mode: 'WALKING', notes: '' },
-      { id: 's1', trip_id: 't', day_id: 'd', place_id: 'a', position: 1, start_time: '09:00', duration_min: 90, mode: 'TRANSIT', notes: '' },
+      { id: 's2', trip_id: 't', day_id: 'd', place_id: 'b', position: 2, start_time: '11:00', duration_min: 60, mode: 'WALKING', notes: '', flight_id: null },
+      { id: 's1', trip_id: 't', day_id: 'd', place_id: 'a', position: 1, start_time: '09:00', duration_min: 90, mode: 'TRANSIT', notes: '', flight_id: null },
     ],
     legs: [
       { id: 'l1', trip_id: 't', origin_place_id: 'a', dest_place_id: 'b', mode: 'WALKING', duration_s: 45 * 60, distance_m: 3000, path: null, status: 'ok' },
     ],
+    flights: [],
+    costs: [],
+    tasks: [],
   }
   it('orders hotel, stops, hotel and finds late arrivals', () => {
     const nodes = buildDay(data, data.days[0])

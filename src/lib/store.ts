@@ -13,16 +13,23 @@ const LIST_OF: Partial<Record<TableName, ListKey>> = {
   days: 'days',
   stops: 'stops',
   legs: 'legs',
+  flights: 'flights',
+  costs: 'costs',
+  tasks: 'tasks',
 }
+
+const NEEDS_0002 =
+  'The database needs the phase 2 update. In Supabase, open the SQL Editor and run supabase/migrations/0002_bookings.sql one time.'
 
 export async function loadTrip(tripId: string): Promise<TripData> {
   const one = <T,>(p: PromiseLike<{ data: T | null; error: { message: string } | null }>) =>
     Promise.resolve(p).then(({ data, error }) => {
+      if (error && /flights|costs|tasks|rates|flight_id/.test(error.message)) throw new Error(NEEDS_0002)
       if (error) throw new Error(error.message)
       return data as T
     })
   const by = (t: TableName) => supabase.from(t).select('*').eq('trip_id', tripId)
-  const [trip, members, categories, places, hotels, days, stops, legs] = await Promise.all([
+  const [trip, members, categories, places, hotels, days, stops, legs, flights, costs, tasks] = await Promise.all([
     one(supabase.from('trips').select('*').eq('id', tripId).single()),
     one(by('trip_members')),
     one(by('categories').order('position')),
@@ -31,8 +38,12 @@ export async function loadTrip(tripId: string): Promise<TripData> {
     one(by('days').order('date')),
     one(by('stops').order('position')),
     one(by('legs')),
+    one(by('flights').order('dep_date').order('dep_time')),
+    one(by('costs').order('created_at')),
+    one(by('tasks').order('created_at')),
   ])
-  const data = { trip, members, categories, places, hotels, days, stops, legs } as unknown as TripData
+  const data = { trip, members, categories, places, hotels, days, stops, legs, flights, costs, tasks } as unknown as TripData
+  if (!data.trip.rates) throw new Error(NEEDS_0002)
 
   // Add a day for each date of the trip that has none (for example after a date change).
   const have = new Set(data.days.map((d) => d.date))
@@ -45,6 +56,36 @@ export async function loadTrip(tripId: string): Promise<TripData> {
     if (!error && added) data.days = [...data.days, ...added].sort((a, b) => a.date.localeCompare(b.date))
   }
   return data
+}
+
+/** Does in memory what the database does on a delete (on delete cascade / set null). */
+function cascade(d: TripData, table: TableName, id: string): TripData {
+  const unlink = <T extends { place_id: string | null; hotel_id: string | null; flight_id: string | null }>(r: T): T => {
+    const col = table === 'places' ? 'place_id' : table === 'hotels' ? 'hotel_id' : table === 'flights' ? 'flight_id' : null
+    return col && r[col] === id ? { ...r, [col]: null } : r
+  }
+  let next = d
+  if (table === 'places') {
+    const goneFlights = new Set(d.flights.filter((f) => f.from_place_id === id || f.to_place_id === id).map((f) => f.id))
+    const goneHotels = new Set(d.hotels.filter((h) => h.place_id === id).map((h) => h.id))
+    next = {
+      ...next,
+      stops: next.stops.filter((s) => s.place_id !== id && !(s.flight_id && goneFlights.has(s.flight_id))),
+      hotels: next.hotels.filter((h) => h.place_id !== id),
+      legs: next.legs.filter((l) => l.origin_place_id !== id && l.dest_place_id !== id),
+      flights: next.flights.filter((f) => !goneFlights.has(f.id)),
+    }
+    const clear = <T extends { hotel_id: string | null; flight_id: string | null }>(r: T): T => ({
+      ...r,
+      hotel_id: r.hotel_id && goneHotels.has(r.hotel_id) ? null : r.hotel_id,
+      flight_id: r.flight_id && goneFlights.has(r.flight_id) ? null : r.flight_id,
+    })
+    next = { ...next, costs: next.costs.map(clear), tasks: next.tasks.map(clear) }
+  }
+  if (table === 'flights') next = { ...next, stops: next.stops.filter((s) => s.flight_id !== id) }
+  if (table === 'days') next = { ...next, stops: next.stops.filter((s) => s.day_id !== id) }
+  if (table === 'places' || table === 'hotels' || table === 'flights') next = { ...next, costs: next.costs.map(unlink), tasks: next.tasks.map(unlink) }
+  return next
 }
 
 export interface TripStore {
@@ -131,13 +172,7 @@ export function useTripStore(tripId: string): TripStore {
         setData((d) => {
           if (!d) return d
           const next = { ...d, [key]: (d[key] as unknown as Row[]).filter((r) => r.id !== id) }
-          // The database deletes stops, hotels and legs of a place with it. Do the same here.
-          if (table === 'places') {
-            next.stops = next.stops.filter((s) => s.place_id !== id)
-            next.hotels = next.hotels.filter((h) => h.place_id !== id)
-            next.legs = next.legs.filter((l) => l.origin_place_id !== id && l.dest_place_id !== id)
-          }
-          return next
+          return cascade(next, table, id)
         })
       const { error } = await supabase.from(table).delete().eq('id', id)
       if (error) await fail(error.message)

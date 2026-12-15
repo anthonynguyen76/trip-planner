@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
-import type { Category, Place } from '../lib/types'
+import { moneyRange, sumCosts } from '../lib/money'
+import type { Category, Cost, Flight, Place, Trip } from '../lib/types'
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   useEffect(() => {
@@ -60,4 +61,21 @@ export function dayDirectionsUrl(places: Place[], mode: string): string | undefi
   const waypoints = places.slice(1, -1).map(pt).join('|')
   const travelmode = mode === 'WALKING' ? 'walking' : mode === 'DRIVING' ? 'driving' : 'transit'
   return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ''}&travelmode=${travelmode}`
+}
+
+export const flightLabel = (f: Flight) => [f.number, f.airline].filter(Boolean).join(' · ')
+
+/** One line with the costs that link to a place, hotel or flight. */
+export function LinkedCosts({ costs, trip }: { costs: Cost[]; trip: Trip }) {
+  if (!costs.length) return null
+  const t = sumCosts(costs, trip)
+  const parts = [
+    t.actual ? `paid ${moneyRange({ low: t.actual, high: t.actual }, trip.home_currency)}` : '',
+    t.estimate.high ? `estimate ${moneyRange(t.estimate, trip.home_currency)}` : '',
+  ].filter(Boolean)
+  return (
+    <p className="small muted">
+      Costs ({costs.length}): {parts.join(' · ') || 'no amounts yet'}
+    </p>
+  )
 }

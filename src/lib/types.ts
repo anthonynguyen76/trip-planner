@@ -11,6 +11,8 @@ export interface Trip {
   start_date: string // YYYY-MM-DD
   end_date: string
   home_currency: string
+  /** Units of each currency for 1 unit of the home currency. Example: { JPY: 158 }. */
+  rates: Record<string, number>
 }
 
 export interface Member {
@@ -90,6 +92,8 @@ export interface Stop {
   duration_min: number | null
   mode: Mode
   notes: string
+  /** Set when this stop is a flight. Then place_id is the departure airport. */
+  flight_id: string | null
 }
 
 export interface Leg {
@@ -104,6 +108,65 @@ export interface Leg {
   status: 'ok' | 'no_route'
 }
 
+export interface Flight {
+  id: string
+  trip_id: string
+  airline: string
+  number: string
+  from_place_id: string
+  to_place_id: string
+  dep_date: string
+  dep_time: string | null // local time at the departure airport
+  arr_date: string
+  arr_time: string | null // local time at the arrival airport
+  confirmation: string
+  notes: string
+}
+
+export type CostType = 'flights' | 'lodging' | 'food' | 'transport' | 'activities' | 'shopping' | 'extras'
+export const COST_TYPES: { value: CostType; label: string }[] = [
+  { value: 'flights', label: 'Flights' },
+  { value: 'lodging', label: 'Lodging' },
+  { value: 'food', label: 'Food' },
+  { value: 'transport', label: 'Transport' },
+  { value: 'activities', label: 'Activities' },
+  { value: 'shopping', label: 'Shopping' },
+  { value: 'extras', label: 'Extras' },
+]
+
+export interface Cost {
+  id: string
+  trip_id: string
+  name: string
+  type: CostType
+  currency: string
+  est_low: number | null
+  est_high: number | null
+  actual: number | null
+  date: string | null
+  place_id: string | null
+  hotel_id: string | null
+  flight_id: string | null
+  notes: string
+  created_at?: string
+}
+
+export interface Task {
+  id: string
+  trip_id: string
+  text: string
+  due_date: string | null
+  done: boolean
+  place_id: string | null
+  hotel_id: string | null
+  flight_id: string | null
+  notes: string
+  created_at?: string
+}
+
+/** What a cost or a task can link to. */
+export type LinkTarget = { place_id: string | null; hotel_id: string | null; flight_id: string | null }
+
 export interface TripData {
   trip: Trip
   members: Member[]
@@ -113,6 +176,20 @@ export interface TripData {
   days: Day[]
   stops: Stop[]
   legs: Leg[]
+  flights: Flight[]
+  costs: Cost[]
+  tasks: Task[]
 }
 
-export type TableName = 'trips' | 'trip_members' | 'categories' | 'places' | 'hotels' | 'days' | 'stops' | 'legs'
+export type TableName =
+  | 'trips'
+  | 'trip_members'
+  | 'categories'
+  | 'places'
+  | 'hotels'
+  | 'days'
+  | 'stops'
+  | 'legs'
+  | 'flights'
+  | 'costs'
+  | 'tasks'

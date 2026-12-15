@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { addDays, formatDay, today } from '../lib/dates'
-import { importTrip, type ImportReport, type ImportSpec } from '../lib/importTrip'
+import { importTrip, placeQueries, type ImportReport, type ImportSpec } from '../lib/importTrip'
 import { signOut, supabase } from '../lib/supabase'
 import type { Trip } from '../lib/types'
 import { Modal } from './ui'
@@ -120,9 +120,7 @@ function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone: (tripI
     }
   }
 
-  const count = spec
-    ? new Set([...(spec.hotels ?? []), ...(spec.days ?? []).flatMap((d) => d.stops ?? []), ...(spec.ideas ?? [])].map((p) => p.query)).size
-    : 0
+  const count = spec ? placeQueries(spec, true).length : 0
 
   const run = async () => {
     if (!spec) return
@@ -142,7 +140,8 @@ function ImportDialog({ onClose, onDone }: { onClose: () => void; onDone: (tripI
           {spec && (
             <p>
               <strong>{spec.trip.name}</strong>: {formatDay(spec.trip.start_date)} – {formatDay(spec.trip.end_date)}, {spec.hotels?.length ?? 0} hotels,{' '}
-              {spec.days?.length ?? 0} days, {count} different places. This uses about {count * 3} Google Places requests.
+              {spec.days?.length ?? 0} days, {spec.flights?.length ?? 0} flights, {spec.costs?.length ?? 0} costs, {spec.tasks?.length ?? 0} tasks, {count}{' '}
+              different places. This uses about {count * 3} Google Places requests.
             </p>
           )}
           {err && <p className="err">{err}</p>}

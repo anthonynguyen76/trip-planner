@@ -24,9 +24,9 @@ A group trip planner. Members sign in with Google, add places of interest, put t
 | Group | Shared edit only (no votes, comments, or "who changed") |
 | Updates | Other members see changes on page refresh |
 | Names | English + local language of the destination |
-| Costs | Cost list: estimate + actual, local currency + USD, fixed rate per trip; a cost can link to a place, hotel, flight or nothing |
-| Flights | Flight items with times and confirmation; arc on the map |
-| Checklist | Tasks with due dates |
+| Costs | Cost list: estimate low + high, actual; local currency + USD, fixed rate per trip; a cost can link to a place, hotel, flight or nothing; fixed cost types (Flights, Lodging, Food, Transport, Activities, Shopping, Extras) with subtotals; optional date for day totals (else the flight date, the hotel check-in date, or the day of the place); miles go in the notes |
+| Flights | Flight items with times and confirmation; arc on the map; a row inside the day plan (route to the departure airport, the clock continues from the landing time); kept in the Bookings tab with the hotels |
+| Checklist | Tasks with due dates, a done box and an optional link; booked items import as done |
 | Phone | Phone layout; offline read and edit; last change that reaches the database wins |
 
 ## Structure

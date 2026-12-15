@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { hasBookings, importBookings, placeQueries, type BookingsReport, type ImportSpec } from '../lib/importTrip'
 import type { TripStore } from '../lib/store'
 import type { TripData } from '../lib/types'
+import { Modal } from './ui'
 
 interface Props {
   store: TripStore
@@ -17,6 +19,27 @@ export function TripSettings({ store, data, myEmail }: Props) {
   const [msg, setMsg] = useState<string | null>(null)
   const [catName, setCatName] = useState('')
   const [catColor, setCatColor] = useState('#2563eb')
+  const [rateCode, setRateCode] = useState('')
+  const [rateValue, setRateValue] = useState('')
+  const [importing, setImporting] = useState(false)
+  const rates = trip.rates ?? {}
+
+  const setRate = (code: string, value: number | null) => {
+    const next = { ...rates }
+    if (value == null) delete next[code]
+    else next[code] = value
+    store.updateTrip({ rates: next })
+  }
+  const addRate = () => {
+    const code = rateCode.trim().toUpperCase()
+    const value = Number(rateValue)
+    if (!/^[A-Z]{3}$/.test(code)) return setMsg('Type a 3-letter currency code, for example JPY.')
+    if (!(value > 0)) return setMsg(`Type how many ${code} you get for 1 ${trip.home_currency}.`)
+    setMsg(null)
+    setRate(code, value)
+    setRateCode('')
+    setRateValue('')
+  }
   const iAmOwner = data.members.some((m) => m.email.toLowerCase() === myEmail.toLowerCase() && m.role === 'owner')
 
   const invite = async () => {
@@ -72,6 +95,44 @@ export function TripSettings({ store, data, myEmail }: Props) {
       </section>
 
       <section>
+        <h3>Currencies</h3>
+        <p className="muted small">
+          Home currency: {trip.home_currency}. The costs use these fixed rates. Type how much of each currency you get for 1 {trip.home_currency}.
+        </p>
+        <ul className="cats">
+          {Object.entries(rates).map(([code, value]) => (
+            <li key={code} className="row">
+              <span>1 {trip.home_currency} =</span>
+              <input
+                inputMode="decimal"
+                defaultValue={value}
+                aria-label={`${code} for 1 ${trip.home_currency}`}
+                onBlur={(e) => Number(e.target.value) > 0 && Number(e.target.value) !== value && setRate(code, Number(e.target.value))}
+              />
+              <span>{code}</span>
+              <button
+                className="link-btn small"
+                onClick={() => window.confirm(`Remove the rate for ${code}? Costs in ${code} then show "no rate".`) && setRate(code, null)}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="row">
+          <input placeholder="Code, for example JPY" value={rateCode} onChange={(e) => setRateCode(e.target.value)} maxLength={3} />
+          <input placeholder={`for 1 ${trip.home_currency}`} inputMode="decimal" value={rateValue} onChange={(e) => setRateValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addRate()} />
+          <button onClick={addRate}>Add rate</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>Import bookings</h3>
+        <p className="muted small">Add flights, costs, tasks and exchange rates from a trip file to this trip. Items that are in the trip already are skipped.</p>
+        <button onClick={() => setImporting(true)}>Import bookings from a file</button>
+      </section>
+
+      <section>
         <h3>Members</h3>
         <ul className="members">
           {data.members.map((m) => (
@@ -121,6 +182,17 @@ export function TripSettings({ store, data, myEmail }: Props) {
         </div>
       </section>
 
+      {importing && (
+        <ImportBookingsDialog
+          tripId={trip.id}
+          onClose={() => setImporting(false)}
+          onDone={() => {
+            setImporting(false)
+            store.reload()
+          }}
+        />
+      )}
+
       {iAmOwner && (
         <section>
           <h3>Delete trip</h3>
@@ -146,5 +218,96 @@ function ExtraDays({ store, data }: { store: TripStore; data: TripData }) {
         Delete them
       </button>
     </p>
+  )
+}
+
+function ImportBookingsDialog({ tripId, onClose, onDone }: { tripId: string; onClose: () => void; onDone: () => void }) {
+  const [spec, setSpec] = useState<Partial<ImportSpec> | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [progress, setProgress] = useState<{ done: number; total: number; label: string } | null>(null)
+  const [report, setReport] = useState<BookingsReport | null>(null)
+
+  const readFile = async (f: File | undefined) => {
+    if (!f) return
+    try {
+      const s = JSON.parse(await f.text()) as Partial<ImportSpec>
+      if (!hasBookings(s)) throw new Error('The file has no flights, costs, tasks or rates.')
+      setSpec(s)
+      setErr(null)
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+  }
+
+  const run = async () => {
+    if (!spec) return
+    setProgress({ done: 0, total: 1, label: 'Starting' })
+    try {
+      setReport(await importBookings(tripId, spec, (done, total, label) => setProgress({ done, total, label })))
+    } catch (e) {
+      setErr((e as Error).message)
+    }
+  }
+
+  const airports = spec ? placeQueries(spec, false).length : 0
+  return (
+    <Modal title="Import bookings" onClose={progress && !report && !err ? () => {} : onClose}>
+      {!progress && (
+        <>
+          <p>Select a trip file (.json). Only its flights, costs, tasks and rates go into this trip. Its days, hotels and ideas are not used.</p>
+          <input type="file" accept=".json,application/json" onChange={(e) => readFile(e.target.files?.[0])} />
+          {spec && (
+            <p>
+              {spec.flights?.length ?? 0} flights, {spec.costs?.length ?? 0} costs, {spec.tasks?.length ?? 0} tasks, {Object.keys(spec.rates ?? {}).length}{' '}
+              rates. The app finds {airports} airport{airports === 1 ? '' : 's'} on Google.
+            </p>
+          )}
+          <p className="muted small">On the day of each flight, the flight takes the place of the stops at its airports.</p>
+          {err && <p className="err">{err}</p>}
+          <div className="row">
+            <button className="primary" disabled={!spec} onClick={run}>
+              Import
+            </button>
+            <button onClick={onClose}>Cancel</button>
+          </div>
+        </>
+      )}
+      {progress && !report && (
+        <>
+          <p>
+            Finding airports: {progress.done} of {progress.total}
+          </p>
+          <progress max={progress.total} value={progress.done} />
+          <p className="muted small">{progress.label}</p>
+          {err && (
+            <>
+              <p className="err">{err}</p>
+              <button onClick={onDone}>Close</button>
+            </>
+          )}
+        </>
+      )}
+      {report && (
+        <>
+          <p>
+            Added {report.flights} flights, {report.costs} costs and {report.tasks} tasks.
+            {report.skipped > 0 && ` Skipped ${report.skipped} items that were in the trip already.`}
+          </p>
+          {report.notFound.length > 0 && (
+            <>
+              <p className="warn">Not found:</p>
+              <ul>
+                {report.notFound.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          <button className="primary" onClick={onDone}>
+            Done
+          </button>
+        </>
+      )}
+    </Modal>
   )
 }

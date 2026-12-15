@@ -13,7 +13,7 @@
   "hotels": [
     { "query": "MONday Apart Premium Ueno, Tokyo", "name": "MONday Apart Premium Ueno", "category": "Hotel", "check_in": "2027-02-10", "check_out": "2027-02-15", "confirmation": "", "notes": "Kitchen and washer/dryer in the room. Check that the room type sleeps 5." },
     { "query": "Sheraton Grande Tokyo Bay Hotel, 1-9 Maihama, Urayasu", "name": "Sheraton Grande Tokyo Bay", "category": "Hotel", "check_in": "2027-02-15", "check_out": "2027-02-19", "confirmation": "", "notes": "Premium Room, 1 double bed, balcony, 5 guests. Ask the hotel (+81 47-355-5555) about bedding for 5, or switch to the Family Premium Room." },
-    { "query": "Hotel Mystays Premier Omori, Tokyo", "name": "Hotel Mystays Premier Omori", "category": "Hotel", "check_in": "2027-02-22", "check_out": "2027-02-23", "confirmation": "73584311349212", "notes": "Last night, near Haneda for the Feb 23 flight home." }
+    { "query": "Hotel Mystays Premier Omori, Tokyo", "name": "Hotel Mystays Premier Omori", "category": "Hotel", "check_in": "2027-02-22", "check_out": "2027-02-23", "confirmation": "", "notes": "Last night, near Haneda for the Feb 23 flight home." }
   ],
   "days": [
     { "date": "2027-02-09", "title": "Fly DTW → Haneda", "note": "Delta 275, 2:10 pm → 5:45 pm next day." },
@@ -138,5 +138,53 @@
     { "query": "Lin Dong Fang Beef Noodles, Taipei", "name": "Lin Dong Fang Beef Noodles", "category": "Food" },
     { "query": "Smoothie House Yongkang Street, Taipei", "name": "Smoothie House", "category": "Food", "notes": "Mango snow ice." },
     { "query": "Chun Shui Tang, Taipei", "name": "Chun Shui Tang", "category": "Food", "notes": "Pearl milk tea. Chain: pick a branch." }
+  ],
+  "rates": { "JPY": 158, "TWD": 32 },
+  "flights": [
+    {"airline": "Delta", "number": "DL275", "from": {"query": "Detroit Metropolitan Wayne County Airport McNamara Terminal", "name": "Detroit Metro Airport (DTW), McNamara Terminal", "category": "Airport and transport"}, "to": {"query": "Haneda Airport Terminal 3, Tokyo", "name": "Haneda Airport Terminal 3", "category": "Airport and transport"}, "dep_date": "2027-02-09", "dep_time": "14:10", "arr_date": "2027-02-10", "arr_time": "17:45", "confirmation": "", "notes": "Two bookings: 3 cash tickets and 2 award tickets. Type both booking codes here. Ask Delta to link the two bookings, and pick seats for all five."},
+    {"airline": "China Airlines", "number": "CI101", "from": {"query": "Narita International Airport Terminal 2", "name": "Narita Airport Terminal 2", "category": "Airport and transport"}, "to": {"query": "Taoyuan International Airport Terminal 2", "name": "Taoyuan Airport Terminal 2", "category": "Airport and transport"}, "dep_date": "2027-02-19", "dep_time": "14:30", "arr_date": "2027-02-19", "arr_time": "17:30", "confirmation": "", "notes": "Times are the usual schedule. Check the exact times on your booking. Lands about 5:15–5:45 pm Taipei time. Leave the Sheraton by about 10:30 am."},
+    {"airline": "China Airlines", "number": "CI108", "from": {"query": "Taoyuan International Airport Terminal 2", "name": "Taoyuan Airport Terminal 2", "category": "Airport and transport"}, "to": {"query": "Narita International Airport Terminal 2", "name": "Narita Airport Terminal 2", "category": "Airport and transport"}, "dep_date": "2027-02-22", "dep_time": "14:35", "arr_date": "2027-02-22", "arr_time": "18:45", "confirmation": "", "notes": "Times are the usual schedule. Check the exact times on your booking. Lands about 6:30–7:00 pm. Then 1.5–2 hours to Omori."},
+    {"airline": "Delta", "number": "DL274", "from": {"query": "Haneda Airport Terminal 3, Tokyo", "name": "Haneda Airport Terminal 3", "category": "Airport and transport"}, "to": {"query": "Detroit Metropolitan Wayne County Airport McNamara Terminal", "name": "Detroit Metro Airport (DTW), McNamara Terminal", "category": "Airport and transport"}, "dep_date": "2027-02-23", "dep_time": "17:35", "arr_date": "2027-02-23", "arr_time": "15:33", "confirmation": "", "notes": "Feb 23 is a Japanese holiday: allow extra time. Leave Omori for Haneda by about 2:30 pm."}
+  ],
+  "costs": [
+    {"name": "Delta, 3 cash tickets", "type": "flights", "actual": 2977.77, "link": {"flight": "DL275"}, "notes": "3 × 992.59. Round trip DL275 + DL274."},
+    {"name": "Delta award, 2 tickets", "type": "flights", "actual": 126.78, "link": {"flight": "DL275"}, "notes": "134,000 SkyMiles + taxes. The two award seats saved about 1,858 USD (about 1.4 cents per mile)."},
+    {"name": "MONday Apart Premium Ueno", "type": "lodging", "actual": 1169.9, "link": {"hotel_check_in": "2027-02-10"}, "notes": "5 nights, Feb 10–15."},
+    {"name": "Sheraton Grande Tokyo Bay", "type": "lodging", "actual": 1968.41, "link": {"hotel_check_in": "2027-02-15"}, "notes": "4 nights, Feb 15–19."},
+    {"name": "Hotel Mystays Premier Omori", "type": "lodging", "actual": 220.81, "link": {"hotel_check_in": "2027-02-22"}, "notes": "1 night: 200.74 + 20.07 taxes and fees."},
+    {"name": "China Airlines CI101 + CI108, 5 tickets", "type": "flights", "est_low": 1900, "est_high": 3000, "link": {"flight": "CI101"}, "notes": "5 × 380–600 round trip. Type the actual price when you have it."},
+    {"name": "Taipei hotel and food", "type": "lodging", "est_low": 1250, "est_high": 1250, "notes": "About 250 per person for Feb 19–22 (your estimate). Hotel not booked yet."},
+    {"name": "Japan food", "type": "food", "est_low": 1400, "est_high": 2550, "notes": "10 days × 140–255 for the family."},
+    {"name": "Japan transport", "type": "transport", "est_low": 350, "est_high": 600, "notes": "Suica cards, airport rides, Disney Resort Line, luggage forwarding."},
+    {"name": "Taipei transport", "type": "transport", "est_low": 150, "est_high": 300, "notes": "Airport MRT, city MRT, taxis."},
+    {"name": "Tokyo Disney 1-Day Passports, 3 days", "type": "activities", "est_low": 570, "est_high": 730, "notes": "Feb 16–18, five people. About ¥89,700–115,800. Buy three 1-Day Passports and pick the park for each day."},
+    {"name": "KidZania Tokyo", "type": "activities", "est_low": 130, "est_high": 195, "link": {"place": "KidZania Tokyo"}, "notes": "9:00 session: about ¥5,000–7,900 per child and ¥2,600–3,400 per adult."},
+    {"name": "teamLab Planets", "type": "activities", "est_low": 60, "est_high": 85, "link": {"place": "teamLab Planets"}, "notes": "About ¥3,200 for adults and ¥1,000–1,500 for kids 4–12."},
+    {"name": "Zoo, Skytree and other Japan sights", "type": "activities", "est_low": 50, "est_high": 100},
+    {"name": "Taipei activities", "type": "activities", "est_low": 80, "est_high": 200, "notes": "Zoo, gondola, amusement park, museums."},
+    {"name": "Travel insurance, eSIMs, buffer", "type": "extras", "est_low": 700, "est_high": 1300}
+  ],
+  "tasks": [
+    {"text": "Book Delta DTW ↔ Haneda: DL275 out on Feb 9, DL274 back on Feb 23 (3 cash tickets + 2 award tickets)", "done": true, "link": {"flight": "DL275"}},
+    {"text": "Book the Tokyo apartment, Feb 10–15: MONday Apart Premium Ueno", "done": true, "link": {"hotel_check_in": "2027-02-10"}},
+    {"text": "Book the Disney hotel, Feb 15–19: Sheraton Grande Tokyo Bay", "done": true, "link": {"hotel_check_in": "2027-02-15"}},
+    {"text": "Book the last night, Feb 22–23: Hotel Mystays Premier Omori", "done": true, "link": {"hotel_check_in": "2027-02-22"}},
+    {"text": "Book the Taipei flights: China Airlines CI101 (Feb 19) and CI108 (Feb 22)", "done": true, "link": {"flight": "CI101"}},
+    {"text": "Confirm that both rooms sleep 5: the Sheraton's \"1 double bed\" and the MONday room type", "link": {"hotel_check_in": "2027-02-15"}, "notes": "Sheraton: +81 47-355-5555. Its Family Premium Room (54 m², five beds) is built for families. MONday Ueno Okachimachi: only the Luxury Japanese room sleeps 5."},
+    {"text": "Link the two Delta bookings and pick seats for all five", "link": {"flight": "DL275"}, "notes": "Ask Delta to link the award booking with the 3-ticket booking, so all five are seated together and moved together if a flight changes."},
+    {"text": "Book the Taipei hotel, Feb 19–22: refundable, near the conference venue"},
+    {"text": "Book KidZania, Feb 15, 9:00 session", "link": {"place": "KidZania Tokyo"}, "notes": "Reservations open about 3 months ahead. Klook e-tickets cancel free until two days before."},
+    {"text": "Buy travel insurance, so that cancellation cover starts early"},
+    {"text": "Passports for all five", "notes": "Child passports last only 5 years. Taiwan expects 6+ months of validity on arrival."},
+    {"text": "Book teamLab Planets for Feb 15", "due_date": "2026-11-30", "link": {"place": "teamLab Planets"}, "notes": "New dates release on the 1st of each month, Japan time (evening of Nov 30 in Michigan), about two months ahead."},
+    {"text": "Buy three Tokyo Disney 1-Day Passports for Feb 16–18", "due_date": "2026-12-15", "notes": "Dated tickets go on sale about 2 months ahead."},
+    {"text": "Book the Kewpie Mayo Terrace tour, Feb 12 at 10:30", "due_date": "2027-01-12", "link": {"place": "Kewpie Mayo Terrace"}, "notes": "Slots open one month ahead and fill fast."},
+    {"text": "Pokémon Café, if wanted: book a table for 5 for Feb 14", "due_date": "2027-01-14", "link": {"place": "Pokémon Café"}, "notes": "Bookings open 31 days ahead at 4:00 am Eastern (6:00 pm Japan time). Kids count."},
+    {"text": "Confirm the 2027 Taipei Lantern Festival dates and site", "due_date": "2027-02-01", "notes": "Free, no tickets."},
+    {"text": "Visit Japan Web and eSIMs", "due_date": "2027-02-02", "notes": "The week before the trip."},
+    {"text": "Luggage forwarding from MONday Ueno to the Sheraton, at the front desk", "due_date": "2027-02-14", "link": {"hotel_check_in": "2027-02-10"}},
+    {"text": "Taiwan online arrival card", "due_date": "2027-02-16", "notes": "In the 3 days before you land on Feb 19."},
+    {"text": "Visit Japan Web again for the Feb 22 re-entry to Japan", "due_date": "2027-02-20"},
+    {"text": "Disney Premier Access (paid ride times) in the Tokyo Disney Resort app", "due_date": "2027-02-16", "notes": "On each Disney day, Feb 16–18."}
   ]
 }

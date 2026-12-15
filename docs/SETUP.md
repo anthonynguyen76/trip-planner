@@ -94,11 +94,13 @@ Note: If you do not publish the app, only the test users that you add on the Aud
 
 ### 2b. Make the tables
 
+**Caution:** Run each file only one time. A second run fails, because the tables exist.
+
 1. Open **SQL Editor** in the project.
 2. Paste all of `supabase/migrations/0001_core.sql`.
 3. Click **Run**. The result must be "Success. No rows returned".
-
-**Caution:** Run this file only one time. A second run fails, because the tables exist.
+4. Click **New query**. Paste all of `supabase/migrations/0002_bookings.sql`.
+5. Click **Run**. The result must be "Success. No rows returned".
 
 ### 2c. Turn on Google sign-in
 
@@ -186,3 +188,13 @@ Note: The import makes a new trip each time. If you import two times, delete the
 1. Open the trip and go to the **Trip** tab.
 2. Under **Members**, type the Google account email of each person and click **Invite**.
 3. Send them the address of the app. They sign in with that Google account.
+
+## 7. Updates
+
+Some updates of the app need a change to the database. Do the database change first, then push the code.
+
+| Update | Database change |
+|---|---|
+| Phase 2: flights, costs, checklist | Run `supabase/migrations/0002_bookings.sql` one time (step 2b, items 4–5) |
+
+If you push the code first, the app shows "The database needs the phase 2 update" until you run the file.

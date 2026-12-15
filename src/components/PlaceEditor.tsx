@@ -3,7 +3,7 @@ import { formatDay } from '../lib/dates'
 import { placeFromGoogle } from '../lib/google'
 import type { TripStore } from '../lib/store'
 import type { Link, Place, TripData } from '../lib/types'
-import { googleMapsUrl, Modal } from './ui'
+import { googleMapsUrl, LinkedCosts, Modal } from './ui'
 import { addStop } from './actions'
 
 interface Props {
@@ -21,11 +21,13 @@ export function PlaceEditor({ store, data, place, onClose }: Props) {
   const save = (patch: Partial<Place>) => store.update('places', place.id, patch as Record<string, unknown>)
 
   const onDays = data.stops
-    .filter((s) => s.place_id === place.id)
+    .filter((s) => s.place_id === place.id && !s.flight_id)
     .map((s) => data.days.find((d) => d.id === s.day_id))
     .filter((d) => !!d)
     .sort((a, b) => a.date.localeCompare(b.date))
   const isHotel = data.hotels.some((h) => h.place_id === place.id)
+  const flights = data.flights.filter((f) => f.from_place_id === place.id || f.to_place_id === place.id)
+  const openTasks = data.tasks.filter((t) => t.place_id === place.id && !t.done)
 
   const showPhoto = async () => {
     if (!place.google_place_id) return
@@ -135,7 +137,23 @@ export function PlaceEditor({ store, data, place, onClose }: Props) {
         <section>
           <h3>Itinerary</h3>
           {isHotel && <p>This place is a hotel of the trip.</p>}
-          {onDays.length > 0 ? <p>On: {onDays.map((d) => formatDay(d.date)).join(', ')}</p> : !isHotel && <p className="muted">In the ideas list.</p>}
+          {flights.length > 0 && <p>Airport of flight {flights.map((f) => f.number).join(', ')}.</p>}
+          {onDays.length > 0 ? (
+            <p>On: {onDays.map((d) => formatDay(d.date)).join(', ')}</p>
+          ) : (
+            !isHotel && !flights.length && <p className="muted">In the ideas list.</p>
+          )}
+          <LinkedCosts costs={data.costs.filter((c) => c.place_id === place.id)} trip={data.trip} />
+          {openTasks.length > 0 && (
+            <ul className="small">
+              {openTasks.map((t) => (
+                <li key={t.id}>
+                  To do: {t.text}
+                  {t.due_date ? ` (due ${formatDay(t.due_date)})` : ''}
+                </li>
+              ))}
+            </ul>
+          )}
           <label className="inline">
             Add to day{' '}
             <select value="" onChange={(e) => e.target.value && addStop(store, data, e.target.value, place.id)}>

@@ -14,12 +14,13 @@ import { CSS } from '@dnd-kit/utilities'
 import { Fragment, useEffect, useRef } from 'react'
 import { formatDay, formatDuration, minToTime } from '../lib/dates'
 import { computeRoute } from '../lib/google'
-import { missingLegs, positionBetween, scheduledPlaceIds, stopsOfDay, type DayNode } from '../lib/itinerary'
+import { AIRPORT_BUFFER_MIN, groundSegments, missingLegs, positionBetween, scheduledPlaceIds, stopsOfDay, type DayNode } from '../lib/itinerary'
+import { byDate, moneyRange, sumCosts } from '../lib/money'
 import type { TripStore } from '../lib/store'
 import { MODES, type Day, type Mode, type Place, type TripData } from '../lib/types'
 import { AddPlaceBox, type Picked } from './AddPlaceBox'
 import { addStop } from './actions'
-import { categoryOf, dayDirectionsUrl, Dot, PlaceName } from './ui'
+import { categoryOf, dayDirectionsUrl, Dot, flightLabel, PlaceName } from './ui'
 
 const DURATIONS = [15, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 480, 600]
 const durLabel = (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`)
@@ -31,6 +32,7 @@ interface Props {
   nodes: DayNode[]
   onSelectDay: (id: string) => void
   onOpenPlace: (id: string) => void
+  onOpenBookings: () => void
   onPicked: (p: Picked, dayId?: string) => Promise<void>
   bias?: google.maps.LatLngBoundsLiteral
 }
@@ -89,6 +91,62 @@ function HotelRow({ node, label }: { node: DayNode; label: string }) {
       <span className="badge hotel">H</span>
       <div className="grow">
         <span className="muted small">{label}</span>
+        <PlaceName place={node.place} compact />
+      </div>
+    </li>
+  )
+}
+
+function FlightRow({ node, data, onEdit }: { node: DayNode; data: TripData; onEdit: () => void }) {
+  const s = node.stop!
+  const f = node.flight!
+  const to = data.places.find((p) => p.id === f.to_place_id)
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: s.id })
+  const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }
+  return (
+    <li ref={setNodeRef} style={style} className="node flight-node">
+      <button className="handle" {...attributes} {...listeners} aria-label={`Drag flight ${f.number}`}>
+        ⋮⋮
+      </button>
+      <span className="badge flight" aria-hidden="true">
+        ✈
+      </span>
+      <div className="grow">
+        <strong>{flightLabel(f)}</strong>
+        <div>
+          <PlaceName place={node.place} compact /> → {to ? <PlaceName place={to} compact /> : '?'}
+        </div>
+        <div className="row wrap small">
+          <span>Departs {f.dep_time ? f.dep_time.slice(0, 5) : '(no time)'}</span>
+          {node.arrive !== undefined && <span className="muted">at the airport about {minToTime(node.arrive)}</span>}
+          {f.arr_date !== f.dep_date && <span className="muted">lands {formatDay(f.arr_date)}</span>}
+        </div>
+        {node.tight !== undefined && (
+          <span className="warn small">
+            Only {node.tight} min at the airport before departure. Plan {AIRPORT_BUFFER_MIN / 60} h or more.
+          </span>
+        )}
+      </div>
+      <div className="stop-actions">
+        <button className="link-btn small" onClick={onEdit}>
+          Edit flight
+        </button>
+      </div>
+    </li>
+  )
+}
+
+function LandingRow({ node, day }: { node: DayNode; day: Day }) {
+  const f = node.flight!
+  return (
+    <li className="node landing-node">
+      <span className="badge flight" aria-hidden="true">
+        ✈
+      </span>
+      <div className="grow">
+        <span className="muted small">
+          {f.number} lands{f.dep_date !== day.date ? ` (left ${formatDay(f.dep_date)})` : ''} at {f.arr_time ? f.arr_time.slice(0, 5) : '(no time)'}, local time
+        </span>
         <PlaceName place={node.place} compact />
       </div>
     </li>
@@ -195,7 +253,7 @@ function EndDrop() {
   )
 }
 
-export function DayPanel({ store, data, day, nodes, onSelectDay, onOpenPlace, onPicked, bias }: Props) {
+export function DayPanel({ store, data, day, nodes, onSelectDay, onOpenPlace, onOpenBookings, onPicked, bias }: Props) {
   useLegFiller(store, data, day, nodes)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -224,13 +282,14 @@ export function DayPanel({ store, data, day, nodes, onSelectDay, onOpenPlace, on
   }
 
   const setMode = (node: DayNode, mode: Mode) =>
-    node.kind === 'stop' ? store.update('stops', node.stop!.id, { mode }) : store.update('days', day.id, { end_mode: mode })
+    node.stop ? store.update('stops', node.stop.id, { mode }) : store.update('days', day.id, { end_mode: mode })
 
-  const dirUrl = dayDirectionsUrl(
-    nodes.map((n) => n.place),
-    stops[0]?.mode ?? 'TRANSIT',
-  )
+  const segments = groundSegments(nodes)
+  const dirUrls = segments.map((seg) => dayDirectionsUrl(seg, stops[0]?.mode ?? 'TRANSIT')).filter(Boolean) as string[]
   const idx = data.days.findIndex((d) => d.id === day.id)
+  const flightDates = new Set(data.flights.flatMap((f) => [f.dep_date, f.arr_date]))
+  const dayCosts = byDate(data).get(day.date) ?? []
+  const dayTotal = sumCosts(dayCosts, data.trip)
 
   return (
     <div className="daypanel">
@@ -239,7 +298,10 @@ export function DayPanel({ store, data, day, nodes, onSelectDay, onOpenPlace, on
           const n = data.stops.filter((s) => s.day_id === d.id).length
           return (
             <button key={d.id} className={d.id === day.id ? 'daychip on' : 'daychip'} onClick={() => onSelectDay(d.id)} aria-current={d.id === day.id}>
-              <strong>{formatDay(d.date)}</strong>
+              <strong>
+                {formatDay(d.date)}
+                {flightDates.has(d.date) ? ' ✈' : ''}
+              </strong>
               <span className="small">{d.title || (n ? `${n} stops` : 'Free')}</span>
             </button>
           )
@@ -270,6 +332,12 @@ export function DayPanel({ store, data, day, nodes, onSelectDay, onOpenPlace, on
           defaultValue={day.note}
           onBlur={(e) => e.target.value !== day.note && store.update('days', day.id, { note: e.target.value })}
         />
+        {dayCosts.length > 0 && (
+          <p className="muted small">
+            Costs on this day: {dayCosts.length} item{dayCosts.length > 1 ? 's' : ''}, expected {moneyRange(dayTotal.expected, data.trip.home_currency)}
+            {dayTotal.noRate ? ` (${dayTotal.noRate} without an exchange rate)` : ''}
+          </p>
+        )}
       </div>
 
       <AddPlaceBox placeholder="Add a stop: search or paste a Google Maps link" bias={bias} onPicked={(p) => onPicked(p, day.id)} />
@@ -282,21 +350,29 @@ export function DayPanel({ store, data, day, nodes, onSelectDay, onOpenPlace, on
                 <LegRow node={n} onMode={(m) => setMode(n, m)} />
                 {n.kind === 'hotel' ? (
                   <HotelRow node={n} label={n.key === 'start' ? 'Start' : 'End'} />
+                ) : n.kind === 'flight' ? (
+                  <FlightRow node={n} data={data} onEdit={onOpenBookings} />
+                ) : n.kind === 'landing' ? (
+                  <LandingRow node={n} day={day} />
                 ) : (
                   <StopRow node={n} data={data} store={store} onOpen={() => onOpenPlace(n.place.id)} />
                 )}
               </Fragment>
             ))}
-            {!nodes.some((n) => n.key === 'end') && <li className="muted small node">No hotel for this night.</li>}
+            {!nodes.some((n) => n.key === 'end') && !nodes.some((n) => n.kind === 'flight' && n.flight!.arr_date > day.date) && day.date < data.trip.end_date && (
+              <li className="muted small node">No hotel for this night.</li>
+            )}
             <EndDrop />
           </ol>
         </SortableContext>
 
-        {dirUrl && (
-          <p>
-            <a href={dirUrl} target="_blank" rel="noreferrer">
-              Open this day in Google Maps
-            </a>
+        {dirUrls.length > 0 && (
+          <p className="row wrap">
+            {dirUrls.map((u, i) => (
+              <a key={u} href={u} target="_blank" rel="noreferrer">
+                {dirUrls.length === 1 ? 'Open this day in Google Maps' : i === 0 ? 'Google Maps: before the flight' : 'Google Maps: after the landing'}
+              </a>
+            ))}
           </p>
         )}
 
